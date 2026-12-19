@@ -7,7 +7,7 @@ using System.Linq;
 using System.Windows.Forms;
 using Wrapper;
 
-namespace Prototype1
+namespace RoadConePlugin
 {
     /// <summary>
     /// Главная форма пользовательского интерфейса плагина «Дорожный конус».

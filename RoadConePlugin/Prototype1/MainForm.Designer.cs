@@ -1,4 +1,4 @@
-﻿namespace Prototype1
+﻿namespace RoadConePlugin
 {
     partial class MainForm
     {
@@ -226,7 +226,7 @@
             //
             // conePreviewPictureBox
             //
-            this.conePreviewPictureBox.Image = global::Prototype1.Properties.Resources.модель_дорожного_конуса;
+            this.conePreviewPictureBox.Image = global::RoadConePlugin.Properties.Resources.модель_дорожного_конуса;
             this.conePreviewPictureBox.Location = new System.Drawing.Point(430, 4);
             this.conePreviewPictureBox.Name = "conePreviewPictureBox";
             this.conePreviewPictureBox.Size = new System.Drawing.Size(319, 310);

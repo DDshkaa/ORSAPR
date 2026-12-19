@@ -10,8 +10,8 @@
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{7756D169-4D43-4150-8539-787CC8C1E1DD}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <RootNamespace>Prototype1</RootNamespace>
-    <AssemblyName>Prototype1</AssemblyName>
+    <RootNamespace>RoadConePlugin</RootNamespace>
+    <AssemblyName>RoadConePlugin</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
