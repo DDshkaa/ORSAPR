@@ -40,7 +40,7 @@ namespace Model.Tests
         /// Проверяет валидацию ширины основания A при выходе за допустимые границы.
         /// </summary>
         /// <param name="invalidWidth">Некорректное значение ширины основания A.</param>
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(199.9)]
         [DataRow(600.1)]
         [DataRow(double.NaN)]
@@ -59,7 +59,7 @@ namespace Model.Tests
         /// Проверяет валидацию диаметра основания конуса D при выходе за допустимые границы.
         /// </summary>
         /// <param name="invalidDiameter">Некорректное значение диаметра D.</param>
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(149.9)]
         [DataRow(400.1)]
         [DataRow(double.NaN)]
@@ -78,7 +78,7 @@ namespace Model.Tests
         /// Проверяет валидацию толщины основания T при выходе за допустимые границы.
         /// </summary>
         /// <param name="invalidThickness">Некорректное значение толщины T.</param>
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(9.9)]
         [DataRow(50.1)]
         [DataRow(double.NaN)]
@@ -97,7 +97,7 @@ namespace Model.Tests
         /// Проверяет валидацию высоты конуса H при выходе за допустимые границы.
         /// </summary>
         /// <param name="invalidHeight">Некорректное значение высоты H.</param>
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(299.9)]
         [DataRow(800.1)]
         [DataRow(double.NaN)]
@@ -116,7 +116,7 @@ namespace Model.Tests
         /// Проверяет валидацию угла уклона Alpha при выходе за допустимые границы.
         /// </summary>
         /// <param name="invalidAngle">Некорректное значение угла Alpha.</param>
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(7.4)]
         [DataRow(12.6)]
         [DataRow(double.NaN)]
@@ -135,7 +135,7 @@ namespace Model.Tests
         /// Проверяет валидацию толщины стенки S при выходе за допустимые границы.
         /// </summary>
         /// <param name="invalidWall">Некорректное значение толщины стенки S.</param>
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(1.9)]
         [DataRow(10.1)]
         [DataRow(double.NaN)]
@@ -226,6 +226,22 @@ namespace Model.Tests
             Assert.IsTrue(parameters.Errors.ContainsKey(ParameterType.ConeDiameter));
             Assert.IsTrue(parameters.Errors.ContainsKey(ParameterType.ConeHeight));
             Assert.IsTrue(parameters.Errors.ContainsKey(ParameterType.SlopeAngle));
+        }
+
+        /// <summary>
+        /// Проверяет, что конструктор устанавливает ожидаемые значения свойств по умолчанию.
+        /// </summary>
+        [TestMethod]
+        public void Constructor_DefaultValues_SetsExpectedProperties()
+        {
+            ConeParameters parameters = new ConeParameters();
+
+            Assert.AreEqual(300.0, parameters.BaseWidth);
+            Assert.AreEqual(220.0, parameters.ConeDiameter);
+            Assert.AreEqual(20.0, parameters.BaseThickness);
+            Assert.AreEqual(500.0, parameters.ConeHeight);
+            Assert.AreEqual(9.0, parameters.SlopeAngle);
+            Assert.AreEqual(4.0, parameters.WallThickness);
         }
     }
 }
