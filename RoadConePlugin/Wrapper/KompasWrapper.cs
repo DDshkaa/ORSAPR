@@ -1,10 +1,10 @@
-﻿using Kompas6API5;
-using Kompas6Constants3D;
-using System;
-using System.Runtime.InteropServices;
-
-namespace Wrapper
+﻿namespace Wrapper
 {
+    using Kompas6API5;
+    using Kompas6Constants3D;
+    using System;
+    using System.Runtime.InteropServices;
+
     /// <summary>
     /// Класс-обертка для взаимодействия с API 5 САПР КОМПАС-3D.
     /// </summary>

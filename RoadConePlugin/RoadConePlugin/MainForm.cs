@@ -1,14 +1,14 @@
-﻿using Model;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Globalization;
-using System.Linq;
-using System.Windows.Forms;
-using Wrapper;
-
-namespace RoadConePlugin
+﻿namespace RoadConePlugin
 {
+    using Model;
+    using System;
+    using System.Collections.Generic;
+    using System.Drawing;
+    using System.Globalization;
+    using System.Linq;
+    using System.Windows.Forms;
+    using Wrapper;
+
     /// <summary>
     /// Главная форма пользовательского интерфейса плагина «Дорожный конус».
     /// </summary>
@@ -97,45 +97,39 @@ namespace RoadConePlugin
                 textBox.BackColor = Color.White;
             }
 
-            List<string> uiMessages = new List<string>();
-            bool hasParseError = false;
+            Dictionary<ParameterType, string> uiErrors = new Dictionary<ParameterType, string>();
 
             _parameters.BaseWidth = ParseParameter(
                 ParameterType.BaseWidth,
                 "Ширина квадратного основания A",
-                uiMessages,
-                ref hasParseError);
+                uiErrors);
 
             _parameters.ConeDiameter = ParseParameter(
                 ParameterType.ConeDiameter,
                 "Диаметр нижнего основания конуса D",
-                uiMessages,
-                ref hasParseError);
+                uiErrors);
 
             _parameters.BaseThickness = ParseParameter(
                 ParameterType.BaseThickness,
                 "Толщина основания T",
-                uiMessages,
-                ref hasParseError);
+                uiErrors);
 
             _parameters.ConeHeight = ParseParameter(
                 ParameterType.ConeHeight,
                 "Высота конуса H",
-                uiMessages,
-                ref hasParseError);
+                uiErrors);
 
             _parameters.SlopeAngle = ParseParameter(
                 ParameterType.SlopeAngle,
                 "Угол уклона конуса Alpha",
-                uiMessages,
-                ref hasParseError);
+                uiErrors);
 
             _parameters.WallThickness = ParseParameter(
                 ParameterType.WallThickness,
                 "Толщина стенки S",
-                uiMessages,
-                ref hasParseError);
+                uiErrors);
 
+            bool hasParseError = uiErrors.Count > 0;
             bool isValid = _parameters.Validate() && !hasParseError;
 
             foreach (KeyValuePair<ParameterType, string> error in _parameters.Errors)
@@ -145,13 +139,13 @@ namespace RoadConePlugin
                     _parameterTextBoxes[error.Key].BackColor = Color.LightPink;
                 }
 
-                if (!uiMessages.Contains(error.Value))
+                if (!uiErrors.ContainsKey(error.Key))
                 {
-                    uiMessages.Add(error.Value);
+                    uiErrors.Add(error.Key, error.Value);
                 }
             }
 
-            warningsLabel.Text = string.Join(Environment.NewLine, uiMessages.Distinct());
+            warningsLabel.Text = string.Join(Environment.NewLine, uiErrors.Values.Distinct());
             buildButton.Enabled = isValid;
         }
 
@@ -160,14 +154,12 @@ namespace RoadConePlugin
         /// </summary>
         /// <param name="type">Тип считываемого параметра.</param>
         /// <param name="parameterName">Отображаемое название параметра для текста ошибки.</param>
-        /// <param name="uiMessages">Список сообщений об ошибках интерфейса.</param>
-        /// <param name="hasParseError">Флаг наличия ошибки формата ввода.</param>
+        /// <param name="uiErrors">Словарь сообщений об ошибках интерфейса.</param>
         /// <returns>Распознанное числовое значение или double.NaN при ошибке ввода.</returns>
         private double ParseParameter(
             ParameterType type,
             string parameterName,
-            List<string> uiMessages,
-            ref bool hasParseError)
+            Dictionary<ParameterType, string> uiErrors)
         {
             TextBox textBox = _parameterTextBoxes[type];
             string rawText = textBox.Text.Trim().Replace(',', '.');
@@ -175,8 +167,7 @@ namespace RoadConePlugin
             if (string.IsNullOrEmpty(rawText))
             {
                 textBox.BackColor = Color.LightPink;
-                uiMessages.Add($"{parameterName}: поле не должно быть пустым");
-                hasParseError = true;
+                uiErrors[type] = $"{parameterName}: поле не должно быть пустым";
                 return double.NaN;
             }
 
@@ -187,8 +178,7 @@ namespace RoadConePlugin
                 out double result))
             {
                 textBox.BackColor = Color.LightPink;
-                uiMessages.Add($"{parameterName}: введено некорректное числовое значение");
-                hasParseError = true;
+                uiErrors[type] = $"{parameterName}: введено некорректное числовое значение";
                 return double.NaN;
             }
 
