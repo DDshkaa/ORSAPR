@@ -59,6 +59,7 @@ namespace Model
         private Dictionary<ParameterType, string> _errors;
 
         /// <summary>
+        /// //TODO: RSDN
         /// Инициализирует новый экземпляр класса <see cref="ConeParameters"/> значениями по умолчанию.
         /// </summary>
         public ConeParameters()
@@ -72,6 +73,9 @@ namespace Model
             _errors = new Dictionary<ParameterType, string>();
         }
 
+        //TODO: если свойство не выполняет проверок (кстати, почему?), то оно должно
+        //TODO: быть выполнено в виде автосвойств
+        //TODO: autoprops
         /// <summary>
         /// Возвращает или задает ширину квадратного основания A (от 200 до 600 мм).
         /// </summary>
@@ -81,6 +85,7 @@ namespace Model
             set { _baseWidth = value; }
         }
 
+        //TODO: autoprops
         /// <summary>
         /// Возвращает или задает диаметр нижнего основания конуса D (от 150 до 400 мм).
         /// </summary>
@@ -90,6 +95,7 @@ namespace Model
             set { _coneDiameter = value; }
         }
 
+        //TODO: autoprops
         /// <summary>
         /// Возвращает или задает толщину основания T (от 10 до 50 мм).
         /// </summary>
@@ -99,6 +105,7 @@ namespace Model
             set { _baseThickness = value; }
         }
 
+        //TODO: autoprops
         /// <summary>
         /// Возвращает или задает высоту конуса H (от 300 до 800 мм).
         /// </summary>
@@ -108,6 +115,7 @@ namespace Model
             set { _coneHeight = value; }
         }
 
+        //TODO: autoprops
         /// <summary>
         /// Возвращает или задает угол уклона конуса Alpha (от 7,5 до 12,5 градусов).
         /// </summary>
@@ -117,6 +125,7 @@ namespace Model
             set { _slopeAngle = value; }
         }
 
+        //TODO: autoprops
         /// <summary>
         /// Возвращает или задает толщину стенки S (от 2 до 10 мм).
         /// </summary>

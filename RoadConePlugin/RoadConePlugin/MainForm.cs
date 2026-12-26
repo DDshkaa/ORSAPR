@@ -64,6 +64,7 @@
         /// </summary>
         private void FillDefaultValues()
         {
+            //TODO: RSDN
             baseWidthTextBox.Text = _parameters.BaseWidth.ToString(CultureInfo.CurrentCulture);
             coneDiameterTextBox.Text = _parameters.ConeDiameter.ToString(CultureInfo.CurrentCulture);
             baseThicknessTextBox.Text = _parameters.BaseThickness.ToString(CultureInfo.CurrentCulture);
@@ -97,6 +98,7 @@
                 textBox.BackColor = Color.White;
             }
 
+            //TODO: RSDN
             Dictionary<ParameterType, string> uiErrors = new Dictionary<ParameterType, string>();
 
             _parameters.BaseWidth = ParseParameter(
@@ -149,6 +151,7 @@
             buildButton.Enabled = isValid;
         }
 
+        //TODO: RSDN
         /// <summary>
         /// Преобразует текст из поля ввода в вещественное число с учетом точки и запятой.
         /// </summary>

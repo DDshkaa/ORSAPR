@@ -101,6 +101,7 @@
         /// <param name="rad">Радиус окружности (мм).</param>
         public void CreateCircle(double xc, double yc, double rad)
         {
+            //TODO: RSDN
             ksSketchDefinition sketchDef = (ksSketchDefinition)_currentSketch.GetDefinition();
             ksDocument2D document2D = (ksDocument2D)sketchDef.BeginEdit();
             document2D.ksCircle(xc, yc, rad, 1);
@@ -116,6 +117,7 @@
         /// <param name="y2">Координата Y правого верхнего угла.</param>
         public void CreateRectangle(double x1, double y1, double x2, double y2)
         {
+            //TODO: RSDN
             ksSketchDefinition sketchDef = (ksSketchDefinition)_currentSketch.GetDefinition();
             ksDocument2D document2D = (ksDocument2D)sketchDef.BeginEdit();
             document2D.ksLineSeg(x1, y1, x2, y1, 1);
@@ -137,6 +139,7 @@
                 (ksBossExtrusionDefinition)extrudeEntity.GetDefinition();
 
             extrudeDef.SetSketch(_currentSketch);
+            //TODO: RSDN
             ksExtrusionParam extrudeParam = (ksExtrusionParam)extrudeDef.ExtrusionParam();
 
             if (length >= 0)
@@ -195,6 +198,7 @@
         /// <param name="thickness">Толщина стенки оболочки (мм).</param>
         public void ApplyShellOperation(double thickness)
         {
+            //TODO: RSDN
             ksEntity shellEntity = (ksEntity)_part.NewEntity((short)Obj3dType.o3d_shellOperation);
             ksShellDefinition shellDef = (ksShellDefinition)shellEntity.GetDefinition();
 
