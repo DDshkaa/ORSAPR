@@ -1,12 +1,12 @@
 ﻿namespace Model
 {
     /// <summary>
-    /// Перечисление изменяемых параметров дорожного конуса.
+    /// Перечисление геометрических параметров дорожного конуса.
     /// </summary>
     public enum ParameterType
     {
         /// <summary>
-        /// Ширина квадратного основания A.
+        /// Ширина (размер) основания A.
         /// </summary>
         BaseWidth,
 
@@ -31,9 +31,13 @@
         SlopeAngle,
 
         /// <summary>
-        /// Толщина стенки S.
+        /// Толщина стенки конуса S.
         /// </summary>
         WallThickness,
+
+        /// <summary>
+        /// Диаметр крепежных отверстий d.
+        /// </summary>
+        MountingHoleDiameter,
     }
 }
-

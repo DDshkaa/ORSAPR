@@ -1,15 +1,16 @@
-﻿using Kompas6Constants3D;
-using Model;
-
-namespace Wrapper
+﻿namespace Wrapper
 {
+    using Kompas6Constants3D;
+    using Model;
+    using System;
+
     /// <summary>
-    /// Класс-строитель трехмерной модели дорожного конуса.
+    /// Класс-строитель трехмерной параметрической модели дорожного конуса в КОМПАС-3D.
     /// </summary>
     public class ConeBuilder
     {
         /// <summary>
-        /// Объект-обертка для взаимодействия с API КОМПАС-3D.
+        /// Экземпляр обертки над API КОМПАС-3D.
         /// </summary>
         private readonly KompasWrapper _wrapper;
 
@@ -22,75 +23,114 @@ namespace Wrapper
         }
 
         /// <summary>
-        /// Выполняет пошаговое построение модели дорожного конуса по заданным параметрам.
+        /// Выполняет полный цикл построения 3D-модели дорожного конуса по заданным параметрам.
         /// </summary>
-        /// <param name="parameters">Объект проверенных параметров конуса.</param>
+        /// <param name="parameters">Валидированные параметры модели конуса.</param>
         public void Build(ConeParameters parameters)
         {
+            if (parameters == null)
+            {
+                throw new ArgumentNullException(nameof(parameters));
+            }
+
             _wrapper.OpenCAD();
             _wrapper.CreateDocument3D();
 
-            BuildCone(
-                parameters.ConeDiameter,
-                parameters.ConeHeight,
-                parameters.SlopeAngle);
+            BuildConeBody(parameters);
+            BuildBase(parameters);
+            CutCenterHole(parameters);
 
-            CreateShell(parameters.WallThickness);
-
-            BuildBase(
-                parameters.BaseWidth,
-                parameters.BaseThickness);
-
-            CutThroughHole(
-                parameters.ConeDiameter - (2.0 * parameters.WallThickness),
-                parameters.BaseThickness);
+            if (parameters.HasMountingHoles)
+            {
+                CutMountingHoles(parameters);
+            }
         }
 
         /// <summary>
-        /// Строит сплошную коническую часть с заданным углом уклона вертикально вверх от плиты.
+        /// Строит плиту основания выбранной формы выдавливанием вниз от плоскости XOZ.
         /// </summary>
-        /// <param name="d">Диаметр нижнего основания конуса (мм).</param>
-        /// <param name="h">Высота конуса (мм).</param>
-        /// <param name="alpha">Угол уклона боковых стенок (градусы).</param>
-        private void BuildCone(double d, double h, double alpha)
+        /// <param name="parameters">Параметры дорожного конуса.</param>
+        private void BuildBase(ConeParameters parameters)
         {
             _wrapper.CreateSketch((short)Obj3dType.o3d_planeXOZ);
-            _wrapper.CreateCircle(0.0, 0.0, d / 2.0);
-            _wrapper.ExtrudeFace(h, alpha);
+
+            double halfWidth = parameters.BaseWidth / 2.0;
+
+            switch (parameters.BaseShape)
+            {
+                case BaseShapeType.Octagonal:
+                    _wrapper.CreateOctagon(parameters.BaseWidth, parameters.HasMountingHoles);
+                    break;
+
+                case BaseShapeType.Circular:
+                    _wrapper.CreateCircle(0.0, 0.0, halfWidth);
+                    break;
+
+                case BaseShapeType.Square:
+                default:
+                    if (parameters.HasMountingHoles)
+                    {
+                        double filletRadius = Math.Max(12.0, parameters.MountingHoleDiameter * 1.2);
+                        _wrapper.CreateRoundedRectangle(halfWidth, filletRadius);
+                    }
+                    else
+                    {
+                        _wrapper.CreateRectangle(-halfWidth, -halfWidth, halfWidth, halfWidth);
+                    }
+
+                    break;
+            }
+
+            _wrapper.ExtrudeFace(-parameters.BaseThickness, 0.0);
         }
 
         /// <summary>
-        /// Преобразует сплошной конус в тонкостенную полую оболочку.
+        /// Строит усеченную коническую часть и формирует ее тонкостенную оболочку.
         /// </summary>
-        /// <param name="s">Толщина стенки (мм).</param>
-        private void CreateShell(double s)
+        /// <param name="parameters">Параметры дорожного конуса.</param>
+        private void BuildConeBody(ConeParameters parameters)
         {
-            _wrapper.ApplyShellOperation(s);
-        }
-
-        /// <summary>
-        /// Строит нижнюю квадратную плиту основания под конусом (вниз на толщину T).
-        /// </summary>
-        /// <param name="a">Ширина квадратного основания (мм).</param>
-        /// <param name="t">Толщина основания (мм).</param>
-        private void BuildBase(double a, double t)
-        {
-            double halfWidth = a / 2.0;
             _wrapper.CreateSketch((short)Obj3dType.o3d_planeXOZ);
-            _wrapper.CreateRectangle(-halfWidth, -halfWidth, halfWidth, halfWidth);
-            _wrapper.ExtrudeFace(-t, 0.0);
+
+            double outerRadius = parameters.ConeDiameter / 2.0;
+            _wrapper.CreateCircle(0.0, 0.0, outerRadius);
+
+            _wrapper.ExtrudeFace(parameters.ConeHeight, parameters.SlopeAngle);
+            _wrapper.ApplyShellOperation(parameters.WallThickness);
         }
 
         /// <summary>
-        /// Вырезает сквозное отверстие в плите основания под внутренним диаметром конуса.
+        /// Прорезает центральное сквозное отверстие в плите под внутреннюю полость конуса.
         /// </summary>
-        /// <param name="d">Внутренний диаметр нижнего основания конуса (мм).</param>
-        /// <param name="t">Толщина основания (мм).</param>
-        private void CutThroughHole(double d, double t)
+        /// <param name="parameters">Параметры дорожного конуса.</param>
+        private void CutCenterHole(ConeParameters parameters)
         {
             _wrapper.CreateSketch((short)Obj3dType.o3d_planeXOZ);
-            _wrapper.CreateCircle(0.0, 0.0, d / 2.0);
-            _wrapper.CutExtrudeFace(t);
+
+            double innerRadius = (parameters.ConeDiameter / 2.0) - parameters.WallThickness;
+            _wrapper.CreateCircle(0.0, 0.0, innerRadius);
+
+            _wrapper.CutExtrudeFace(parameters.BaseThickness + 2.0);
+        }
+
+        /// <summary>
+        /// Прорезает четыре симметричных крепежных отверстия в основании конуса.
+        /// </summary>
+        /// <param name="parameters">Параметры дорожного конуса.</param>
+        private void CutMountingHoles(ConeParameters parameters)
+        {
+            _wrapper.CreateSketch((short)Obj3dType.o3d_planeXOZ);
+
+            double holeRadius = parameters.MountingHoleDiameter / 2.0;
+            double midRadial = (parameters.ConeDiameter + parameters.BaseWidth) / 4.0;
+            double offset = midRadial / Math.Sqrt(2.0);
+
+            _wrapper.CreateCircle(offset, offset, holeRadius);
+            _wrapper.CreateCircle(-offset, offset, holeRadius);
+            _wrapper.CreateCircle(-offset, -offset, holeRadius);
+            _wrapper.CreateCircle(offset, -offset, holeRadius);
+
+            _wrapper.CutExtrudeFace(parameters.BaseThickness + 2.0);
         }
     }
 }

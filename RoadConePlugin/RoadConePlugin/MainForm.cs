@@ -52,11 +52,25 @@
                 { ParameterType.ConeHeight, coneHeightTextBox },
                 { ParameterType.SlopeAngle, slopeAngleTextBox },
                 { ParameterType.WallThickness, wallThicknessTextBox },
+                { ParameterType.MountingHoleDiameter, mountingHoleDiameterTextBox },
             };
 
+            InitializeBaseShapeComboBox();
             FillDefaultValues();
             _isInitializing = false;
             ValidateAndUpdateUI();
+        }
+
+        /// <summary>
+        /// Заполняет выпадающий список доступных форм основания дорожного конуса.
+        /// </summary>
+        private void InitializeBaseShapeComboBox()
+        {
+            baseShapeComboBox.Items.Clear();
+            baseShapeComboBox.Items.Add("Квадратное");
+            baseShapeComboBox.Items.Add("Восьмигранное");
+            baseShapeComboBox.Items.Add("Круглое");
+            baseShapeComboBox.SelectedIndex = 0;
         }
 
         /// <summary>
@@ -65,12 +79,18 @@
         private void FillDefaultValues()
         {
             //TODO: RSDN
-            baseWidthTextBox.Text = _parameters.BaseWidth.ToString(CultureInfo.CurrentCulture);
-            coneDiameterTextBox.Text = _parameters.ConeDiameter.ToString(CultureInfo.CurrentCulture);
-            baseThicknessTextBox.Text = _parameters.BaseThickness.ToString(CultureInfo.CurrentCulture);
-            coneHeightTextBox.Text = _parameters.ConeHeight.ToString(CultureInfo.CurrentCulture);
-            slopeAngleTextBox.Text = _parameters.SlopeAngle.ToString(CultureInfo.CurrentCulture);
-            wallThicknessTextBox.Text = _parameters.WallThickness.ToString(CultureInfo.CurrentCulture);
+            var culture = CultureInfo.CurrentCulture;
+            baseWidthTextBox.Text = _parameters.BaseWidth.ToString(culture);
+            coneDiameterTextBox.Text = _parameters.ConeDiameter.ToString(culture);
+            baseThicknessTextBox.Text = _parameters.BaseThickness.ToString(culture);
+            coneHeightTextBox.Text = _parameters.ConeHeight.ToString(culture);
+            slopeAngleTextBox.Text = _parameters.SlopeAngle.ToString(culture);
+            wallThicknessTextBox.Text = _parameters.WallThickness.ToString(culture);
+
+            baseShapeComboBox.SelectedIndex = (int)_parameters.BaseShape;
+            mountingHolesCheckBox.Checked = _parameters.HasMountingHoles;
+            mountingHoleDiameterTextBox.Text = _parameters.MountingHoleDiameter.ToString(culture);
+            mountingHoleDiameterTextBox.Enabled = _parameters.HasMountingHoles;
         }
 
         /// <summary>
@@ -89,7 +109,40 @@
         }
 
         /// <summary>
-        /// Считывает значения из полей ввода, запускает валидацию и обновляет визуальное состояние формы.
+        /// Обработчик выбора формы основания из выпадающего списка.
+        /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
+        private void BaseShapeComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_isInitializing)
+            {
+                return;
+            }
+
+            _parameters.BaseShape = (BaseShapeType)baseShapeComboBox.SelectedIndex;
+            ValidateAndUpdateUI();
+        }
+
+        /// <summary>
+        /// Обработчик переключения флажка наличия крепежных отверстий.
+        /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
+        private void MountingHolesCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            if (_isInitializing)
+            {
+                return;
+            }
+
+            _parameters.HasMountingHoles = mountingHolesCheckBox.Checked;
+            mountingHoleDiameterTextBox.Enabled = _parameters.HasMountingHoles;
+            ValidateAndUpdateUI();
+        }
+
+        /// <summary>
+        /// Считывает значения из полей, запускает валидацию и обновляет состояние формы.
         /// </summary>
         private void ValidateAndUpdateUI()
         {
@@ -99,11 +152,11 @@
             }
 
             //TODO: RSDN
-            Dictionary<ParameterType, string> uiErrors = new Dictionary<ParameterType, string>();
+            var uiErrors = new Dictionary<ParameterType, string>();
 
             _parameters.BaseWidth = ParseParameter(
                 ParameterType.BaseWidth,
-                "Ширина квадратного основания A",
+                "Размер основания A",
                 uiErrors);
 
             _parameters.ConeDiameter = ParseParameter(
@@ -130,6 +183,14 @@
                 ParameterType.WallThickness,
                 "Толщина стенки S",
                 uiErrors);
+
+            if (_parameters.HasMountingHoles)
+            {
+                _parameters.MountingHoleDiameter = ParseParameter(
+                    ParameterType.MountingHoleDiameter,
+                    "Диаметр крепежных отверстий d",
+                    uiErrors);
+            }
 
             bool hasParseError = uiErrors.Count > 0;
             bool isValid = _parameters.Validate() && !hasParseError;
