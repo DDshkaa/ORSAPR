@@ -1,12 +1,12 @@
 ﻿namespace RoadConePlugin
 {
-    using Model;
     using System;
     using System.Collections.Generic;
     using System.Drawing;
     using System.Globalization;
     using System.Linq;
     using System.Windows.Forms;
+    using Model;
     using Wrapper;
 
     /// <summary>
@@ -78,18 +78,18 @@
         /// </summary>
         private void FillDefaultValues()
         {
-            //TODO: RSDN
-            var culture = CultureInfo.CurrentCulture;
+            //TODO: RSDN +
+            CultureInfo culture = CultureInfo.CurrentCulture;
             baseWidthTextBox.Text = _parameters.BaseWidth.ToString(culture);
             coneDiameterTextBox.Text = _parameters.ConeDiameter.ToString(culture);
             baseThicknessTextBox.Text = _parameters.BaseThickness.ToString(culture);
             coneHeightTextBox.Text = _parameters.ConeHeight.ToString(culture);
             slopeAngleTextBox.Text = _parameters.SlopeAngle.ToString(culture);
             wallThicknessTextBox.Text = _parameters.WallThickness.ToString(culture);
-
             baseShapeComboBox.SelectedIndex = (int)_parameters.BaseShape;
             mountingHolesCheckBox.Checked = _parameters.HasMountingHoles;
-            mountingHoleDiameterTextBox.Text = _parameters.MountingHoleDiameter.ToString(culture);
+            mountingHoleDiameterTextBox.Text =
+                _parameters.MountingHoleDiameter.ToString(culture);
             mountingHoleDiameterTextBox.Enabled = _parameters.HasMountingHoles;
         }
 
@@ -151,8 +151,9 @@
                 textBox.BackColor = Color.White;
             }
 
-            //TODO: RSDN
-            var uiErrors = new Dictionary<ParameterType, string>();
+            //TODO: RSDN +
+            Dictionary<ParameterType, string> uiErrors =
+                new Dictionary<ParameterType, string>();
 
             _parameters.BaseWidth = ParseParameter(
                 ParameterType.BaseWidth,
@@ -212,7 +213,7 @@
             buildButton.Enabled = isValid;
         }
 
-        //TODO: RSDN
+        //TODO: RSDN +
         /// <summary>
         /// Преобразует текст из поля ввода в вещественное число с учетом точки и запятой.
         /// </summary>
@@ -231,18 +232,23 @@
             if (string.IsNullOrEmpty(rawText))
             {
                 textBox.BackColor = Color.LightPink;
-                uiErrors[type] = $"{parameterName}: поле не должно быть пустым";
+                uiErrors[type] = string.Format(
+                    "{0}: поле не должно быть пустым",
+                    parameterName);
                 return double.NaN;
             }
 
+            double result;
             if (!double.TryParse(
                 rawText,
                 NumberStyles.Float,
                 CultureInfo.InvariantCulture,
-                out double result))
+                out result))
             {
                 textBox.BackColor = Color.LightPink;
-                uiErrors[type] = $"{parameterName}: введено некорректное числовое значение";
+                uiErrors[type] = string.Format(
+                    "{0}: введено некорректное числовое значение",
+                    parameterName);
                 return double.NaN;
             }
 
@@ -271,7 +277,9 @@
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Ошибка при построении модели в КОМПАС-3D:\n{ex.Message}",
+                    string.Format(
+                        "Ошибка при построении модели в КОМПАС-3D:\n{0}",
+                        ex.Message),
                     "Ошибка САПР",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);

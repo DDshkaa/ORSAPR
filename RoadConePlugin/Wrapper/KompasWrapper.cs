@@ -1,9 +1,9 @@
 ﻿namespace Wrapper
 {
-    using Kompas6API5;
-    using Kompas6Constants3D;
     using System;
     using System.Runtime.InteropServices;
+    using Kompas6API5;
+    using Kompas6Constants3D;
 
     /// <summary>
     /// Класс-обертка для взаимодействия с API 5 САПР КОМПАС-3D.
@@ -86,9 +86,10 @@
         /// <param name="planeType">Тип базовой плоскости (например, o3d_planeXOZ).</param>
         public void CreateSketch(short planeType)
         {
-            var basePlane = (ksEntity)_part.GetDefaultEntity(planeType);
+            ksEntity basePlane = (ksEntity)_part.GetDefaultEntity(planeType);
             _currentSketch = (ksEntity)_part.NewEntity((short)Obj3dType.o3d_sketch);
-            var sketchDef = (ksSketchDefinition)_currentSketch.GetDefinition();
+            ksSketchDefinition sketchDef =
+                (ksSketchDefinition)_currentSketch.GetDefinition();
             sketchDef.SetPlane(basePlane);
             _currentSketch.Create();
         }
@@ -101,9 +102,10 @@
         /// <param name="rad">Радиус окружности (мм).</param>
         public void CreateCircle(double xc, double yc, double rad)
         {
-            //TODO: RSDN
-            var sketchDef = (ksSketchDefinition)_currentSketch.GetDefinition();
-            var document2D = (ksDocument2D)sketchDef.BeginEdit();
+            //TODO: RSDN +
+            ksSketchDefinition sketchDef =
+                (ksSketchDefinition)_currentSketch.GetDefinition();
+            ksDocument2D document2D = (ksDocument2D)sketchDef.BeginEdit();
             document2D.ksCircle(xc, yc, rad, 1);
             sketchDef.EndEdit();
         }
@@ -117,9 +119,10 @@
         /// <param name="y2">Координата Y правого верхнего угла.</param>
         public void CreateRectangle(double x1, double y1, double x2, double y2)
         {
-            //TODO: RSDN
-            var sketchDef = (ksSketchDefinition)_currentSketch.GetDefinition();
-            var document2D = (ksDocument2D)sketchDef.BeginEdit();
+            //TODO: RSDN +
+            ksSketchDefinition sketchDef =
+                (ksSketchDefinition)_currentSketch.GetDefinition();
+            ksDocument2D document2D = (ksDocument2D)sketchDef.BeginEdit();
             document2D.ksLineSeg(x1, y1, x2, y1, 1);
             document2D.ksLineSeg(x2, y1, x2, y2, 1);
             document2D.ksLineSeg(x2, y2, x1, y2, 1);
@@ -136,19 +139,16 @@
         {
             double r = Math.Min(filletRadius, halfSize * 0.4);
             double inner = halfSize - r;
-
-            var sketchDef = (ksSketchDefinition)_currentSketch.GetDefinition();
-            var document2D = (ksDocument2D)sketchDef.BeginEdit();
+            ksSketchDefinition sketchDef =
+                (ksSketchDefinition)_currentSketch.GetDefinition();
+            ksDocument2D document2D = (ksDocument2D)sketchDef.BeginEdit();
 
             document2D.ksLineSeg(-inner, -halfSize, inner, -halfSize, 1);
             document2D.ksArcByPoint(inner, -inner, r, inner, -halfSize, halfSize, -inner, 1, 1);
-
             document2D.ksLineSeg(halfSize, -inner, halfSize, inner, 1);
             document2D.ksArcByPoint(inner, inner, r, halfSize, inner, inner, halfSize, 1, 1);
-
             document2D.ksLineSeg(inner, halfSize, -inner, halfSize, 1);
             document2D.ksArcByPoint(-inner, inner, r, -inner, halfSize, -halfSize, inner, 1, 1);
-
             document2D.ksLineSeg(-halfSize, inner, -halfSize, -inner, 1);
             document2D.ksArcByPoint(-inner, -inner, r, -halfSize, -inner, -inner, -halfSize, 1, 1);
 
@@ -166,9 +166,9 @@
             double stepAngle = 2.0 * Math.PI / Sides;
             double startAngle = Math.PI / Sides;
             double outerRadius = (widthAcrossFlats / 2.0) / Math.Cos(startAngle);
-
-            var sketchDef = (ksSketchDefinition)_currentSketch.GetDefinition();
-            var document2D = (ksDocument2D)sketchDef.BeginEdit();
+            ksSketchDefinition sketchDef =
+                (ksSketchDefinition)_currentSketch.GetDefinition();
+            ksDocument2D document2D = (ksDocument2D)sketchDef.BeginEdit();
 
             if (!roundCorners)
             {
@@ -190,9 +190,9 @@
                 double halfCornerAngle = (Math.PI - stepAngle) / 2.0;
                 double trimDist = cornerFillet / Math.Tan(halfCornerAngle);
                 double centerOffset = cornerFillet / Math.Sin(halfCornerAngle);
+                double[] vx = new double[Sides];
+                double[] vy = new double[Sides];
 
-                var vx = new double[Sides];
-                var vy = new double[Sides];
                 for (int i = 0; i < Sides; i++)
                 {
                     double angle = startAngle + (i * stepAngle);
@@ -243,12 +243,15 @@
         /// <param name="taperAngle">Угол уклона боковых стенок (градусы).</param>
         public void ExtrudeFace(double length, double taperAngle)
         {
-            var extrudeEntity = (ksEntity)_part.NewEntity((short)Obj3dType.o3d_bossExtrusion);
-            var extrudeDef = (ksBossExtrusionDefinition)extrudeEntity.GetDefinition();
-
+            ksEntity extrudeEntity =
+                (ksEntity)_part.NewEntity((short)Obj3dType.o3d_bossExtrusion);
+            ksBossExtrusionDefinition extrudeDef =
+                (ksBossExtrusionDefinition)extrudeEntity.GetDefinition();
             extrudeDef.SetSketch(_currentSketch);
-            //TODO: RSDN
-            var extrudeParam = (ksExtrusionParam)extrudeDef.ExtrusionParam();
+
+            //TODO: RSDN +
+            ksExtrusionParam extrudeParam =
+                (ksExtrusionParam)extrudeDef.ExtrusionParam();
 
             if (length >= 0)
             {
@@ -281,20 +284,21 @@
         /// <param name="length">Глубина вырезания (мм).</param>
         public void CutExtrudeFace(double length)
         {
-            var cutEntity = (ksEntity)_part.NewEntity((short)Obj3dType.o3d_cutExtrusion);
-            var cutDef = (ksCutExtrusionDefinition)cutEntity.GetDefinition();
-
+            ksEntity cutEntity =
+                (ksEntity)_part.NewEntity((short)Obj3dType.o3d_cutExtrusion);
+            ksCutExtrusionDefinition cutDef =
+                (ksCutExtrusionDefinition)cutEntity.GetDefinition();
             cutDef.directionType = (short)Direction_Type.dtNormal;
             cutDef.cut = true;
             cutDef.SetSketch(_currentSketch);
 
-            var cutParam = (ksExtrusionParam)cutDef.ExtrusionParam();
+            ksExtrusionParam cutParam =
+                (ksExtrusionParam)cutDef.ExtrusionParam();
             cutParam.direction = (short)Direction_Type.dtNormal;
             cutParam.typeNormal = (short)End_Type.etBlind;
             cutParam.depthNormal = length;
 
             cutEntity.Create();
-
             _currentSketch.hidden = true;
             _currentSketch.Update();
         }
@@ -305,23 +309,27 @@
         /// <param name="thickness">Толщина стенки оболочки (мм).</param>
         public void ApplyShellOperation(double thickness)
         {
-            //TODO: RSDN
-            var shellEntity = (ksEntity)_part.NewEntity((short)Obj3dType.o3d_shellOperation);
-            var shellDef = (ksShellDefinition)shellEntity.GetDefinition();
-
+            //TODO: RSDN +
+            ksEntity shellEntity =
+                (ksEntity)_part.NewEntity((short)Obj3dType.o3d_shellOperation);
+            ksShellDefinition shellDef =
+                (ksShellDefinition)shellEntity.GetDefinition();
             shellDef.thickness = thickness;
             shellDef.thinType = true;
 
-            var faces = (ksEntityCollection)_part.EntityCollection((short)Obj3dType.o3d_face);
-            var deletedFaces = (ksEntityCollection)shellDef.FaceArray();
+            ksEntityCollection faces =
+                (ksEntityCollection)_part.EntityCollection((short)Obj3dType.o3d_face);
+            ksEntityCollection deletedFaces =
+                (ksEntityCollection)shellDef.FaceArray();
 
             for (int i = 0; i < faces.GetCount(); i++)
             {
-                var face = (ksEntity)faces.GetByIndex(i);
-                var faceDef = (ksFaceDefinition)face.GetDefinition();
+                ksEntity face = (ksEntity)faces.GetByIndex(i);
+                ksFaceDefinition faceDef =
+                    (ksFaceDefinition)face.GetDefinition();
                 if (faceDef != null && faceDef.IsPlanar())
                 {
-                    var owner = (ksEntity)faceDef.GetOwnerEntity();
+                    ksEntity owner = (ksEntity)faceDef.GetOwnerEntity();
                     if (owner != null && owner.name == _coneBodyEntity.name)
                     {
                         deletedFaces.Add(face);

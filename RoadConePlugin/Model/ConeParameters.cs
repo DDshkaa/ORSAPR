@@ -33,8 +33,8 @@
         /// </summary>
         private Dictionary<ParameterType, string> _errors;
 
+        //TODO: RSDN +
         /// <summary>
-        /// //TODO: RSDN
         /// Инициализирует новый экземпляр класса <see cref="ConeParameters"/>
         /// значениями по умолчанию.
         /// </summary>
@@ -53,38 +53,38 @@
         }
 
         //TODO: если свойство не выполняет проверок (кстати, почему?), то оно должно
-        //TODO: быть выполнено в виде автосвойств
-        //TODO: autoprops
+        //TODO: быть выполнено в виде автосвойств +
+        //TODO: autoprops +
         /// <summary>
         /// Возвращает или задает размер основания A (от 200 до 600 мм).
         /// </summary>
         public double BaseWidth { get; set; }
 
-        //TODO: autoprops
+        //TODO: autoprops +
         /// <summary>
         /// Возвращает или задает диаметр нижнего основания конуса D (от 150 до 400 мм).
         /// </summary>
         public double ConeDiameter { get; set; }
 
-        //TODO: autoprops
+        //TODO: autoprops +
         /// <summary>
         /// Возвращает или задает толщину основания T (от 10 до 50 мм).
         /// </summary>
         public double BaseThickness { get; set; }
 
-        //TODO: autoprops
+        //TODO: autoprops +
         /// <summary>
         /// Возвращает или задает высоту конуса H (от 300 до 800 мм).
         /// </summary>
         public double ConeHeight { get; set; }
 
-        //TODO: autoprops
+        //TODO: autoprops +
         /// <summary>
         /// Возвращает или задает угол уклона конуса Alpha (от 7,5 до 12,5 градусов).
         /// </summary>
         public double SlopeAngle { get; set; }
 
-        //TODO: autoprops
+        //TODO: autoprops +
         /// <summary>
         /// Возвращает или задает толщину стенки S (от 2 до 10 мм).
         /// </summary>
@@ -181,16 +181,18 @@
             {
                 if (ConeDiameter + _margin > BaseWidth)
                 {
-                    string baseMessage = "Нарушено условие размещения конуса на плите (D + 20 <= A): "
+                    string baseMessage =
+                        "Нарушено условие размещения конуса на плите (D + 20 <= A): "
                         + "диаметр D не помещается на основании размером A с учетом отступа 10 мм";
                     _errors[ParameterType.BaseWidth] = baseMessage;
                     _errors[ParameterType.ConeDiameter] = baseMessage;
                 }
                 else if (HasMountingHoles
                     && !_errors.ContainsKey(ParameterType.MountingHoleDiameter)
-                    && (ConeDiameter + (2.0 * (MountingHoleDiameter + _holeClearance)) > BaseWidth))
+                    && ConeDiameter + (2.0 * (MountingHoleDiameter + _holeClearance)) > BaseWidth)
                 {
-                    string holeMessage = "Нарушено условие размещения отверстий (D + 2*d + 8 <= A): "
+                    string holeMessage =
+                        "Нарушено условие размещения отверстий (D + 2*d + 8 <= A): "
                         + "отверстия пересекают конус или выходят за край основания";
                     _errors[ParameterType.BaseWidth] = holeMessage;
                     _errors[ParameterType.ConeDiameter] = holeMessage;
@@ -205,7 +207,8 @@
                 double topDiameter = CalculateTopDiameter();
                 if (topDiameter < _minTopDiameter || topDiameter > _maxTopDiameter)
                 {
-                    string topMessage = "Нарушено условие геометрии вершины: "
+                    string topMessage =
+                        "Нарушено условие геометрии вершины: "
                         + "расчетный диаметр вершины выходит за пределы ГОСТ (от 45 до 75 мм)";
                     _errors[ParameterType.ConeDiameter] = topMessage;
                     _errors[ParameterType.ConeHeight] = topMessage;
